@@ -206,14 +206,47 @@ Persistence
 
 Trie objects support saving/loading, pickling/unpickling, and memory mapped I/O (except for `StringTrie`).
 
-Save trie to a file::
+Save a trie to a file::
 
+    >>> trie = marisa_trie.Trie(['foo', 'bar'])
     >>> trie.save('my_trie.marisa')
 
 Load trie from a file::
 
     >>> trie2 = marisa_trie.Trie()
-    >>> trie2.load('my_trie.marisa')
+    >>> _ = trie2.load('my_trie.marisa')
+
+The file contains a binary trie, not a text list of keys. Use ``save`` to
+create it from a trie built in Python.
+
+.. warning::
+
+    Load a saved trie into an instance of the same trie class. For example,
+    load a ``BytesTrie`` file into ``BytesTrie()``, not ``Trie()``. A different
+    class may load the file without an error but interpret its keys or values
+    incorrectly when queried.
+
+A ``BytesTrie`` round trip preserves the byte values, including multiple
+values for a key::
+
+    >>> byte_trie = marisa_trie.BytesTrie([('foo', b'first'), ('foo', b'second')])
+    >>> byte_trie.save('bytes.marisa')
+    >>> restored_bytes = marisa_trie.BytesTrie()
+    >>> _ = restored_bytes.load('bytes.marisa')
+    >>> sorted(restored_bytes['foo'])
+    [b'first', b'second']
+
+For ``RecordTrie``, also pass the same :mod:`struct` format string when
+constructing the instance that will load the file. The record format is not
+stored in the file::
+
+    >>> fmt = '<HH'
+    >>> record_trie = marisa_trie.RecordTrie(fmt, [('foo', (1, 2)), ('foo', (3, 4))])
+    >>> record_trie.save('records.marisa')
+    >>> restored_records = marisa_trie.RecordTrie(fmt)
+    >>> _ = restored_records.load('records.marisa')
+    >>> sorted(restored_records['foo'])
+    [(1, 2), (3, 4)]
 
 .. note:: You may also build a trie using ``marisa-build`` command-line
           utility (provided by underlying C++ library; it should be

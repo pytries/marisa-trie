@@ -131,3 +131,23 @@ def test_dumps_loads(data):
 def test_mapping():
     for method in Mapping.__abstractmethods__:
         assert hasattr(marisa_trie.BytesTrie, method)
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        [],
+        [("foo", b"first")],
+        [("foo", b"first"), ("foo", b"second"), ("bar", b"\x00value")],
+    ],
+)
+def test_save_load(tmp_path, data):
+    trie = marisa_trie.BytesTrie(data)
+    path = str(tmp_path / "bytes.marisa")
+    trie.save(path)
+
+    restored = marisa_trie.BytesTrie()
+    assert restored.load(path) is restored
+    assert sorted(restored.items()) == sorted(data)
+    for key in {key for key, _ in data}:
+        assert sorted(restored[key]) == sorted(value for k, value in data if k == key)

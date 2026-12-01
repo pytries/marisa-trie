@@ -2,8 +2,13 @@
 CHANGES
 =======
 
-1.4.2-dev (2026-xx-xx)
+1.4.3-dev (202x-xx-xx)
 ----------------------
+
+*
+
+1.4.2 (2026-12-01)
+------------------
 
 * Dropped Python 3.9 support (#145).
 * Added Python 3.15 support (#145).

@@ -1,6 +1,7 @@
 MANIFEST
 src/*.html
 docs/_build
+marisa_trie.cpp
 venv*
 *.py[cod]
 

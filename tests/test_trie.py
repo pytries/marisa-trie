@@ -330,7 +330,10 @@ def test_invalid_file():
     try:
         marisa_trie.Trie().load(__file__)
     except RuntimeError as e:
-        assert "MARISA_FORMAT_ERROR" in e.args[0]
+        # s-yata/marisa-trie <= 0.3.0 reports "MARISA_FORMAT_ERROR", while
+        # >= 0.3.1 throws std::runtime_error including the type name
+        assert ("MARISA_FORMAT_ERROR" in e.args[0]
+                or "std::runtime_error" in e.args[0])
     else:
         pytest.fail("Exception is not raised")
 

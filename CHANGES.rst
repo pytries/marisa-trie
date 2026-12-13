@@ -5,7 +5,7 @@ CHANGES
 1.4.3-dev (202x-xx-xx)
 ----------------------
 
-*
+* Updated ``libmarisa-trie`` to the latest commit ([38180f6](https://github.com/s-yata/marisa-trie/tree/38180f6d3653cd2c88dd7047711e75f48f84527c)) (#146).
 
 1.4.2 (2026-12-01)
 ------------------

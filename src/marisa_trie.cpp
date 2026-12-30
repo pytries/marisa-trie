@@ -8015,7 +8015,7 @@ static int __pyx_f_11marisa_trie_5_Trie__equals(struct __pyx_obj_11marisa_trie__
  *             key1 = ag1.key()
  *             key2 = ag2.key()             # <<<<<<<<<<<<<<
  *             if (key1.length() != key2.length() or
- *                 strncmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
+ *                 memcmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
 */
     __pyx_v_key2 = __pyx_v_ag2.key();
 
@@ -8023,7 +8023,7 @@ static int __pyx_f_11marisa_trie_5_Trie__equals(struct __pyx_obj_11marisa_trie__
  *             key1 = ag1.key()
  *             key2 = ag2.key()
  *             if (key1.length() != key2.length() or             # <<<<<<<<<<<<<<
- *                 strncmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
+ *                 memcmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
  *                 return False
 */
     __pyx_t_3 = (__pyx_v_key1.length() != __pyx_v_key2.length());
@@ -8040,11 +8040,11 @@ static int __pyx_f_11marisa_trie_5_Trie__equals(struct __pyx_obj_11marisa_trie__
     /* "marisa_trie.pyx":179
  *             key2 = ag2.key()
  *             if (key1.length() != key2.length() or
- *                 strncmp(key1.ptr(), key2.ptr(), key1.length()) != 0):             # <<<<<<<<<<<<<<
+ *                 memcmp(key1.ptr(), key2.ptr(), key1.length()) != 0):             # <<<<<<<<<<<<<<
  *                 return False
  *         return True
 */
-    __pyx_t_3 = (strncmp(__pyx_v_key1.ptr(), __pyx_v_key2.ptr(), __pyx_v_key1.length()) != 0);
+    __pyx_t_3 = (memcmp(__pyx_v_key1.ptr(), __pyx_v_key2.ptr(), __pyx_v_key1.length()) != 0);
 
 
     __pyx_t_2 = __pyx_t_3;
@@ -8055,7 +8055,7 @@ static int __pyx_f_11marisa_trie_5_Trie__equals(struct __pyx_obj_11marisa_trie__
  *             key1 = ag1.key()
  *             key2 = ag2.key()
  *             if (key1.length() != key2.length() or             # <<<<<<<<<<<<<<
- *                 strncmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
+ *                 memcmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
  *                 return False
 */
     if (__pyx_t_2) {
@@ -8063,7 +8063,7 @@ static int __pyx_f_11marisa_trie_5_Trie__equals(struct __pyx_obj_11marisa_trie__
 
       /* "marisa_trie.pyx":180
  *             if (key1.length() != key2.length() or
- *                 strncmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
+ *                 memcmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
  *                 return False             # <<<<<<<<<<<<<<
  *         return True
  * 
@@ -8078,7 +8078,7 @@ static int __pyx_f_11marisa_trie_5_Trie__equals(struct __pyx_obj_11marisa_trie__
  *             key1 = ag1.key()
  *             key2 = ag2.key()
  *             if (key1.length() != key2.length() or             # <<<<<<<<<<<<<<
- *                 strncmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
+ *                 memcmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
  *                 return False
 */
     }
@@ -8086,7 +8086,7 @@ static int __pyx_f_11marisa_trie_5_Trie__equals(struct __pyx_obj_11marisa_trie__
 
 
   /* "marisa_trie.pyx":181
- *                 strncmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
+ *                 memcmp(key1.ptr(), key2.ptr(), key1.length()) != 0):
  *                 return False
  *         return True             # <<<<<<<<<<<<<<
  * 

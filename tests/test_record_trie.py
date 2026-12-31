@@ -22,6 +22,17 @@ def test_dumps_loads(data):
     assert trie == pickle.load(buf)
 
 
+def test_dumps_loads_value_separator():
+    data = [("bar", (3,)), ("foo", (1,)), ("foo", (2,))]
+    trie = marisa_trie.RecordTrie("<B", data, value_separator=b"|")
+
+    trie2 = pickle.loads(pickle.dumps(trie))
+
+    assert trie2 == trie
+    assert sorted(trie2.items()) == data
+    assert trie2["foo"] == [(1,), (2,)]
+
+
 @pytest.mark.parametrize(
     "data",
     [

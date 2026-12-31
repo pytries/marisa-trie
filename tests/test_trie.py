@@ -142,6 +142,44 @@ def test_map_with_pad(tmp_path, keys):
         assert key in trie2
 
 
+def test_map_keeps_buffer_alive():
+    data = bytearray(marisa_trie.Trie(["foo", "bar"]).tobytes())
+    trie = marisa_trie.Trie()
+    trie.map(data)
+
+    # the trie reads ``data`` in place, so it must not be resized or freed
+    with pytest.raises(BufferError):
+        data.clear()
+    assert "foo" in trie
+
+
+@pytest.mark.parametrize("method", ["frombytes", "load", "mmap"])
+def test_map_releases_buffer_on_reload(tmp_path, method):
+    source = marisa_trie.Trie(["foo", "bar"])
+    path = str(tmp_path / "trie.bin")
+    source.save(path)
+
+    data = bytearray(source.tobytes())
+    trie = marisa_trie.Trie()
+    trie.map(data)
+    getattr(trie, method)(source.tobytes() if method == "frombytes" else path)
+
+    data.clear()
+    assert "foo" in trie
+
+
+def test_map_invalid_data_releases_buffer():
+    trie = marisa_trie.Trie()
+    trie.map(marisa_trie.Trie(["foo"]).tobytes())
+
+    data = bytearray(b"not a trie" * 10)
+    with pytest.raises(RuntimeError):
+        trie.map(data)
+
+    data.clear()
+    assert "foo" in trie  # the previous mapping is still usable
+
+
 @given(st.sets(text))
 def test_tobytes_frombytes(keys):
     trie = marisa_trie.Trie(keys)

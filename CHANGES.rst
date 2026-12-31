@@ -6,6 +6,8 @@ CHANGES
 ----------------------
 
 * Fixed ``==`` for tries whose keys or values only differ after a NUL byte.
+* Fixed a use-after-free in ``map()``, which didn't keep a reference to the
+  mapped buffer (#151).
 
 1.4.2 (2026-12-01)
 ------------------

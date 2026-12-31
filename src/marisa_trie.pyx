@@ -81,6 +81,7 @@ cdef inline void releasebuf(Py_buffer *buf):
 
 cdef class _Trie:
     cdef trie.Trie* _trie
+    cdef object _mapped_buffer  # keeps the memory used by ``map`` alive
 
     cdef bytes _encode_key(self, key):
         return key
@@ -210,6 +211,7 @@ cdef class _Trie:
                       "be removed in marisa_trie 0.8.0. Please use "
                       "Trie.load instead.", DeprecationWarning)
         self._trie.read(f.fileno())
+        self._mapped_buffer = None
         return self
 
     def write(self, f):
@@ -237,6 +239,7 @@ cdef class _Trie:
         """Load a trie from a specified path."""
         with open(path, 'r') as f:
             self._trie.read(f.fileno())
+        self._mapped_buffer = None
         return self
 
     cpdef bytes tobytes(self) except +:
@@ -253,6 +256,7 @@ cdef class _Trie:
             iostream.read((<istream *> stream)[0], self._trie)
         finally:
             del stream
+        self._mapped_buffer = None
         return self
 
     def __reduce__(self):
@@ -269,19 +273,32 @@ cdef class _Trie:
         str_path = path.encode(sys.getfilesystemencoding())
         cdef char* c_path = str_path
         self._trie.mmap(c_path)
+        self._mapped_buffer = None
         return self
 
     def map(self, buffer):
-        """Load the trie from an object exposing the buffer protocol."""
+        """Load the trie from an object exposing the buffer protocol.
+
+        The data is not copied: the trie reads it in place, so a reference to
+        it is kept (and e.g. a ``bytearray`` can't be resized) until the trie
+        is loaded again or garbage collected. Don't modify it while mapped.
+        """
+        if not PyObject_CheckBuffer(buffer):
+            raise ValueError("Invalid buffer.")
+        # The memoryview holds a buffer export for as long as it is referenced.
+        view = memoryview(buffer)
 
         cdef char *ptr = NULL
         cdef Py_ssize_t size = 0
         cdef Py_buffer buf
-        result = getbufptr(buffer, &ptr, &size, &buf)
+        result = getbufptr(view, &ptr, &size, &buf)
         if result != 0:
             raise ValueError("Invalid buffer.")
-        self._trie.map(ptr, size)
-        releasebuf(&buf)
+        try:
+            self._trie.map(ptr, size)
+        finally:
+            releasebuf(&buf)
+        self._mapped_buffer = view
         return self
 
     def iterkeys(self, prefix=None):

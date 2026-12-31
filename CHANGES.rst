@@ -5,7 +5,7 @@ CHANGES
 1.4.3-dev (202x-xx-xx)
 ----------------------
 
-*
+* Fixed ``==`` for tries whose keys or values only differ after a NUL byte.
 
 1.4.2 (2026-12-01)
 ------------------

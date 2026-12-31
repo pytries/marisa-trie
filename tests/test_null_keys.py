@@ -78,3 +78,21 @@ def test_pickle(null_trie):
         expected = [value] if isinstance(trie, marisa_trie.BytesTrie) else value
         assert loaded[key] == expected
     assert loaded.items("a\0") == trie.items("a\0")
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda end: marisa_trie.BinaryTrie([b"key\0" + end]),
+        lambda end: marisa_trie.Trie(["key\0" + end.decode()]),
+        lambda end: marisa_trie.StringTrie([("key", "value\0" + end.decode())]),
+        lambda end: marisa_trie.BytesTrie([("key", b"value\0" + end)]),
+        lambda end: marisa_trie.RecordTrie("<BB", [("key", (0, end[0]))]),
+    ],
+    ids=["BinaryTrie", "Trie", "StringTrie", "BytesTrie", "RecordTrie"],
+)
+def test_eq_neq(make):
+    # The keys and values only differ after a NUL byte.
+    assert make(b"a") == make(b"a")
+    assert make(b"a") != make(b"b")
+    assert not make(b"a") == make(b"b")

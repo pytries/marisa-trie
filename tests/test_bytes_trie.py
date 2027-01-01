@@ -128,6 +128,18 @@ def test_dumps_loads(data):
     assert trie == pickle.load(buf)
 
 
+def test_dumps_loads_value_separator():
+    data = [("bar", b"3"), ("foo", b"1"), ("foo", b"2")]
+    trie = marisa_trie.BytesTrie(data, value_separator=b"|")
+
+    trie2 = pickle.loads(pickle.dumps(trie))
+
+    assert trie2 == trie
+    assert sorted(trie2.items()) == data
+    assert trie2["foo"] == [b"1", b"2"]
+    assert "foo" in trie2
+
+
 def test_mapping():
     for method in Mapping.__abstractmethods__:
         assert hasattr(marisa_trie.BytesTrie, method)

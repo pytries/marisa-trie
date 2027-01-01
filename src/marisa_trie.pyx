@@ -860,6 +860,22 @@ cdef class BytesTrie(_UnicodeKeyedTrie):
         byte_keys = (self._raw_key(d[0], d[1]) for d in (arg or []))
         self._build(byte_keys, **options)
 
+    def _pickle_state(self):
+        data = self.tobytes()
+        if self._b_value_separator == _VALUE_SEPARATOR:
+            return data
+        return data, self._b_value_separator
+
+    def __reduce__(self):
+        return self.__class__, (), self._pickle_state()
+
+    def __setstate__(self, state):
+        if isinstance(state, tuple):
+            state, separator = state
+            self._b_value_separator = separator
+            self._c_value_separator = <unsigned char>ord(separator)
+        self.frombytes(state)
+
     cpdef bytes _raw_key(self, unicode key, bytes payload):
         return key.encode('utf8') + self._b_value_separator + payload
 
@@ -1084,4 +1100,4 @@ cdef class RecordTrie(_UnpackTrie):
         return self._struct.pack(*value)
 
     def __reduce__(self):
-        return self.__class__, (self._fmt, ), self.tobytes()
+        return self.__class__, (self._fmt, ), self._pickle_state()
